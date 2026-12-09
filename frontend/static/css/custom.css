@@ -1,0 +1,184 @@
+/* Paleta de Colores e Identidad Visual de The Ark Toys */
+:root {
+    --bg-dark: #0a0b10;
+    --neon-purple: #9d4edd;
+    --neon-blue: #00b4d8;
+    --neon-magenta: #e0aaff;
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-main: #ffffff;
+    --text-muted: #a0a5b5;
+}
+
+body {
+    background: radial-gradient(circle at 50% 50%, #1a1c29 0%, var(--bg-dark) 100%);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Efecto Contenedor de Vidrio Esmerilado (Glassmorphism) */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+    border-color: rgba(157, 78, 221, 0.3);
+    box-shadow: 0 8px 32px 0 rgba(157, 78, 221, 0.15);
+}
+
+/* Encabezados y Estructuras */
+.glass-header {
+    background: rgba(157, 78, 221, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+}
+
+/* Campos de entrada del Formulario (Inputs) */
+.form-glass-input {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-main) !important;
+    border-radius: 8px !important;
+    padding: 10px 14px;
+    transition: all 0.2s ease-in-out;
+}
+
+.form-glass-input:focus {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--neon-blue) !important;
+    box-shadow: 0 0 10px rgba(0, 180, 216, 0.25) !important;
+    outline: none;
+}
+
+.form-glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Desplegables (Selects) */
+.form-glass-select {
+    background-color: #12141c !important; /* Evita fondos blancos nativos de Windows */
+}
+
+/* Botón con Degradado Cyberpunk */
+.btn-cyber {
+    background: linear-gradient(135deg, #7b2cbf 0%, #3c096c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 8px;
+    padding: 12px;
+    transition: all 0.3s ease;
+}
+
+.btn-cyber:hover {
+    background: linear-gradient(135deg, #9d4edd 0%, #5a189a 100%);
+    box-shadow: 0 0 15px rgba(157, 78, 221, 0.4);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Ajustes de navegación */
+.navbar-cyber {
+    background: rgba(10, 11, 16, 0.7) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--glass-border);
+}
+/* =========================================================
+   MEJORAS DE CONTRASTE Y LEGIBILIDAD GLOBAL
+   ========================================================= */
+
+/* 1. Aclarar los textos secundarios (text-muted) para que sean legibles en fondo oscuro */
+.text-muted {
+    color: #cbd5e1 !important; /* Gris plata claro de alto contraste */
+}
+
+/* 2. Asegurar que las etiquetas de formularios y tablas resalten */
+.form-label {
+    color: #f8fafc !important;
+    letter-spacing: 0.3px;
+}
+
+.table thead th {
+    color: #94a3b8 !important;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.8px;
+}
+
+/* =========================================================
+   REDISEÑO DE LISTAS DESPLEGABLES (SELECTS CYBERPUNK)
+   ========================================================= */
+
+.form-glass-select {
+    background-color: #131622 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(157, 78, 221, 0.35) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    /* Flecha desplegable personalizada en color neón cian (#00b4d8) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://w3.org' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2300b4d8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.85rem center !important;
+    background-size: 14px 12px !important;
+    transition: all 0.25s ease;
+}
+
+.form-glass-select:hover {
+    border-color: var(--neon-blue) !important;
+    background-color: #181c2b !important;
+}
+
+.form-glass-select:focus {
+    border-color: var(--neon-purple) !important;
+    box-shadow: 0 0 12px rgba(157, 78, 221, 0.4) !important;
+}
+
+/* Estilo de las opciones internas al desplegar la lista */
+.form-glass-select option {
+    background-color: #0f111a;
+    color: #f8fafc;
+    padding: 10px;
+}
+
+/* =========================================================
+   AJUSTE DE BADGES Y ALERTAS
+   ========================================================= */
+.alert {
+    border-left: 4px solid var(--neon-purple) !important;
+}
+/* =========================================================
+   ESTILO CYBERPUNK PARA INPUT DE ARCHIVOS (SUBIR FOTO)
+   ========================================================= */
+input[type="file"].form-glass-input {
+    padding: 6px 10px;
+    color: #cbd5e1 !important;
+    cursor: pointer;
+}
+
+input[type="file"].form-glass-input::file-selector-button {
+    background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    margin-right: 12px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+input[type="file"].form-glass-input::file-selector-button:hover {
+    background: linear-gradient(135deg, #48cae4 0%, #0096c7 100%);
+    box-shadow: 0 0 10px rgba(0, 180, 216, 0.4);
+}

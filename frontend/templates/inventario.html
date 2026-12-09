@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}Control de Stock - The Ark Toys{% endblock %}
+
+{% block content %}
+<!-- Alertas de Flask y mensajes capturados del Trigger de PostgreSQL -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} bg-dark border-secondary text-white alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row g-4">
+    <!-- COLUMNA IZQUIERDA: FORMULARIOS DE OPERACIÓN -->
+        <!-- COLUMNA IZQUIERDA: FORMULARIOS DE OPERACIÓN -->
+    <div class="col-lg-4">
+        
+        <!-- 1. Asignar Ubicación Física (Solo Administrador) -->
+        {% if session.get('rol_id') == 1 %}
+        <div class="card glass-card border-0 mb-4">
+            <div class="card-header glass-header py-3">
+                <h5 class="mb-0 fw-bold text-white">📍 Asignar Ubicación Física</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/inventario/asignar" method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Figura del Catálogo</label>
+                        <select class="form-select form-glass-input form-glass-select" name="id_producto" required>
+                            <option value="" selected disabled hidden>Seleccionar figura...</option>
+                            {% for id_p, sku, nom_p in productos %}
+                                <option value="{{ id_p }}">[{{ sku }}] {{ nom_p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <label class="form-label text-light small fw-semibold">Estado</label>
+                            <select class="form-select form-glass-input form-glass-select" name="id_estado" required>
+                                <option value="" selected disabled hidden>Estado...</option>
+                                {% for id_e, cod, nom_e in estados %}
+                                    <option value="{{ id_e }}">{{ nom_e }} ({{ cod }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-light small fw-semibold">Ubicación</label>
+                            <div class="input-group">
+                                <select class="form-select form-glass-input form-glass-select" name="ubicacion_almacen" required>
+                                    <option value="" selected disabled hidden>Lugar...</option>
+                                    {% for id_u, nom_u in ubicaciones %}
+                                        <option value="{{ nom_u }}">{{ nom_u }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-outline-info" type="button" data-bs-toggle="modal" data-bs-target="#modalUbicacion">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-cyber w-100">Crear Espacio Físico</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 2. Registrar Movimiento de Stock -->
+        <div class="card glass-card border-0">
+            <div class="card-header glass-header py-3">
+                <h5 class="mb-0 fw-bold text-white">🔄 Registrar Movimiento de Stock</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/inventario/movimiento" method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Artículo y Ubicación</label>
+                        <select class="form-select form-glass-input form-glass-select" name="id_inventario" required>
+                            <option value="" selected disabled hidden>Seleccionar existencia...</option>
+                            {% for item in existencias %}
+                                <option value="{{ item[0] }}">[{{ item[1] }}] {{ item[2] }} ({{ item[3] }} - {{ item[5] }}) | Stock: {{ item[6] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label text-light small fw-semibold">Tipo de Operación</label>
+                            <select class="form-select form-glass-input form-glass-select" name="tipo_movimiento" required>
+                                {% if session.get('rol_id') == 1 %}
+                                    <option value="ENTRADA_COMPRA">➕ Entrada por Compra</option>
+                                    <option value="ENTRADA_AJUSTE">➕ Entrada por Ajuste</option>
+                                {% endif %}
+                                <option value="SALIDA_VENTA">➖ Salida por Venta</option>
+                                <option value="SALIDA_MERMA_DAÑO">⚠️ Salida por Merma/Daño</option>
+                                <option value="SALIDA_AJUSTE">➖ Salida por Ajuste</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label text-light small fw-semibold">Cantidad</label>
+                            <input type="number" class="form-control form-glass-input" name="cantidad" min="1" value="1" required>
+                        </div>
+                    </div>
+
+                    {% if session.get('rol_id') == 1 %}
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Proveedor (Opcional para entradas)</label>
+                        <select class="form-select form-glass-input form-glass-select" name="id_proveedor">
+                            <option value="">Ninguno / No aplica</option>
+                            {% for id_prov, nom_prov in proveedores %}
+                                <option value="{{ id_prov }}">{{ nom_prov }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label class="form-label text-light small fw-semibold">Motivo / Clasificación</label>
+                        <select class="form-select form-glass-input form-glass-select" name="motivo_nota" required>
+                            <option value="" selected disabled hidden>Seleccionar motivo...</option>
+                            {% if session.get('rol_id') == 1 %}
+                                <option value="Compra">📦 Compra (Abastecimiento)</option>
+                            {% endif %}
+                            <option value="Venta">🏷️ Venta (Salida en tienda)</option>
+                            <option value="Retiro (Piezas faltantes / Caja dañada)">⚠️ Retiro (Piezas faltantes / Caja dañada)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-cyber w-100">Ejecutar Movimiento</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: EXISTENCIAS ACTUALES E HISTORIAL -->
+    <div class="col-lg-8">
+        
+        <!-- Tabla de Stock Físico y Alertas -->
+                    <div class="card-header glass-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0 fw-bold text-white">📦 Existencias Físicas</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" id="inputBuscador" class="form-control form-glass-input form-control-sm" placeholder="🔍 Buscar SKU, figura o vitrina..." style="min-width: 230px;">
+                    <span class="badge bg-secondary">{{ existencias|length }}</span>
+                </div>
+            </div>
+            <div class="card-body p-3">
+                <div class="table-responsive">
+                    <table id="tablaFiltrable" class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+
+                        <thead>
+                            <tr class="text-muted small border-bottom border-secondary">
+                                <th>Figura / Ubicación</th>
+                                <th>Estado</th>
+                                <th>Precio Calculado</th>
+                                <th class="text-center">Stock</th>
+                                <th>Alerta</th>
+                                {% if session.get('rol_id') == 1 %}
+                                <th class="text-end">Acción</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in existencias %}
+                            {# Cálculo de precio según código de estado (MISB=100%, MIB=85%, Loose=70%) #}
+                            {% set factor = 1.0 if item[3] == 'MISB' else (0.85 if item[3] == 'MIB' else 0.70) %}
+                            {% set precio_final = item[8]|float * factor %}
+                            {% set bajo_stock = item[6] <= item[7] %}
+
+                            <tr class="border-bottom border-secondary border-opacity-25 {{ 'bg-danger bg-opacity-10' if bajo_stock else '' }}">
+                                <td>
+                                    <div class="fw-bold text-white">{{ item[2] }}</div>
+                                    <div class="small text-muted">SKU: {{ item[1] }} • 📍 {{ item[5] }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'bg-success' if item[3] == 'MISB' else ('bg-info text-dark' if item[3] == 'MIB' else 'bg-warning text-dark') }}">
+                                        {{ item[3] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-warning">${{ "%.2f"|format(precio_final) }}</div>
+                                    <div class="small text-muted" style="font-size: 11px;">Base: ${{ "%.2f"|format(item[8]) }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fs-5 fw-bold {{ 'text-danger' if bajo_stock else 'text-white' }}">{{ item[6] }}</span>
+                                </td>
+                                <td>
+                                    {% if bajo_stock %}
+                                        <span class="badge bg-danger">⚠️ REABASTECER (Mín: {{ item[7] }})</span>
+                                    {% else %}
+                                        <span class="badge bg-dark border border-success text-success">✔ Óptimo</span>
+                                    {% endif %}
+                                </td>
+                               {% if session.get('rol_id') == 1 %}
+                                <td class="text-end">
+                                    {% set id_inv, sku_inv, nom_inv, cod_est, nom_est, ubic_inv, stock_inv, min_inv, precio_inv = item %}
+                                    {% if stock_inv == 0 %}
+                                    <form action="/inventario/ocultar/{{ id_inv }}" method="POST" class="d-inline" onsubmit="return confirm('¿Archivar esta ubicación? Ya no aparecerá en el stock ni en las alertas de reabastecimiento.');">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm py-0 px-2" title="Archivar producto descontinuado">👁️‍🗨️ Archivar</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+
+
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No hay ubicaciones físicas asignadas aún.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Tabla de Historial de Movimientos -->
+        <div class="card glass-card border-0">
+            <div class="card-header glass-header py-3">
+                <h6 class="mb-0 fw-bold text-white">📜 Historial Reciente de Movimientos</h6>
+            </div>
+            <div class="card-body p-3">
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm align-middle mb-0 small" style="--bs-table-bg: transparent;">
+                        <thead>
+                            <tr class="text-muted border-bottom border-secondary">
+                                <th>Fecha</th>
+                                <th>Figura (Estado)</th>
+                                <th>Operación</th>
+                                <th>Cant.</th>
+                                <th>Usuario</th>
+                                <th>Nota</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mov in historial %}
+                            <tr class="border-bottom border-secondary border-opacity-25">
+                                <td class="text-muted">{{ mov[0].strftime('%d/%m %H:%M') }}</td>
+                                <td class="text-white">{{ mov[1] }} <span class="text-info">({{ mov[2] }})</span></td>
+                                <td>
+                                    {% if 'ENTRADA' in mov[3] %}
+                                        <span class="text-success fw-semibold">{{ mov[3] }}</span>
+                                    {% else %}
+                                        <span class="text-danger fw-semibold">{{ mov[3] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold text-white">{{ mov[4] }}</td>
+                                <td class="text-warning">@{{ mov[5] }}</td>
+                                <td class="text-muted">{{ mov[6] or '-' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3">Sin movimientos registrados todavía.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!-- Modal Nueva Ubicación Física -->
+<div class="modal fade" id="modalUbicacion" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <form action="/inventario/nueva_ubicacion" method="POST">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">📍 Nueva Ubicación Física</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label text-light small">Nombre del espacio o vitrina</label>
+                    <input type="text" class="form-control form-glass-input" name="nombre" placeholder="Ej. Vitrina C, Estante 2, Bodega..." required>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn btn-cyber btn-sm px-4">Guardar Ubicación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

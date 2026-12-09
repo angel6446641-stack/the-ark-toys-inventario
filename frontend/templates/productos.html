@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+
+{% block title %}Catálogo de Figuras - The Ark Toys{% endblock %}
+
+{% block content %}
+<!-- Alertas dinámicas de Flask -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} bg-dark border-secondary text-white alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row g-4">
+    {% if session.get('rol_id') == 1 %}
+    <div class="col-lg-5">
+        <div class="card glass-card border-0">
+            <div class="card-header glass-header py-3">
+                <h5 class="mb-0 fw-bold text-white">➕ Nueva Figura de Colección</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="/productos" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    
+                                        <div class="row g-2 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label text-light small fw-semibold">SKU / Código Barras</label>
+                            <input type="text" class="form-control form-glass-input" name="sku" value="{{ form_data.get('sku', '') }}" placeholder="Ej. HT-SW-001" required>
+                            <div class="invalid-feedback">Ingresa el SKU.</div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label text-light small fw-semibold">Nombre de la Figura</label>
+                            <input type="text" class="form-control form-glass-input" name="nombre" value="{{ form_data.get('nombre', '') }}" placeholder="Ej. Darth Vader Deluxe" required>
+                            <div class="invalid-feedback">Ingresa el nombre.</div>
+                        </div>
+                    </div>
+
+                    <!-- Franquicia -->
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Franquicia</label>
+                        <div class="input-group has-validation">
+                            <select class="form-select form-glass-input form-glass-select" name="id_franquicia" required>
+                                <option value="" selected disabled hidden>Seleccionar...</option>
+                                {% for id_f, nom_f in franquicias %}
+                                    <option value="{{ id_f }}" {{ 'selected' if form_data.get('id_franquicia')|string == id_f|string else '' }}>{{ nom_f }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-info" type="button" data-bs-toggle="modal" data-bs-target="#modalFranquicia">+</button>
+                            <div class="invalid-feedback">Selecciona una franquicia.</div>
+                        </div>
+                    </div>
+
+                    <!-- Fabricante -->
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Fabricante</label>
+                        <div class="input-group has-validation">
+                            <select class="form-select form-glass-input form-glass-select" name="id_fabricante" required>
+                                <option value="" selected disabled hidden>Seleccionar...</option>
+                                {% for id_fab, nom_fab in fabricantes %}
+                                    <option value="{{ id_fab }}" {{ 'selected' if form_data.get('id_fabricante')|string == id_fab|string else '' }}>{{ nom_fab }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-info" type="button" data-bs-toggle="modal" data-bs-target="#modalFabricante">+</button>
+                            <div class="invalid-feedback">Selecciona un fabricante.</div>
+                        </div>
+                    </div>
+
+                    <!-- Categoría -->
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-semibold">Categoría</label>
+                        <div class="input-group has-validation">
+                            <select class="form-select form-glass-input form-glass-select" name="id_categoria" required>
+                                <option value="" selected disabled hidden>Seleccionar...</option>
+                                {% for id_cat, nom_cat in categorias %}
+                                    <option value="{{ id_cat }}" {{ 'selected' if form_data.get('id_categoria')|string == id_cat|string else '' }}>{{ nom_cat }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-outline-info" type="button" data-bs-toggle="modal" data-bs-target="#modalCategoria">+</button>
+                            <div class="invalid-feedback">Selecciona una categoría.</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-light small fw-semibold">Escala</label>
+                            <select class="form-select form-glass-input form-glass-select" name="escala" required>
+                                <option value="No aplica" {{ 'selected' if form_data.get('escala', 'No aplica') == 'No aplica' else '' }}>No aplica</option>
+                                <option value="1/1 (Tamaño Real)" {{ 'selected' if form_data.get('escala') == '1/1 (Tamaño Real)' else '' }}>1/1 (Tamaño Real)</option>
+                                <option value="1/4" {{ 'selected' if form_data.get('escala') == '1/4' else '' }}>1/4</option>
+                                <option value="1/6" {{ 'selected' if form_data.get('escala') == '1/6' else '' }}>1/6</option>
+                                <option value="1/7" {{ 'selected' if form_data.get('escala') == '1/7' else '' }}>1/7</option>
+                                <option value="1/8" {{ 'selected' if form_data.get('escala') == '1/8' else '' }}>1/8</option>
+                                <option value="1/10" {{ 'selected' if form_data.get('escala') == '1/10' else '' }}>1/10</option>
+                                <option value="1/12" {{ 'selected' if form_data.get('escala') == '1/12' else '' }}>1/12</option>
+                                <option value="1/18" {{ 'selected' if form_data.get('escala') == '1/18' else '' }}>1/18</option>
+                                <option value="1/64 (Autos)" {{ 'selected' if form_data.get('escala') == '1/64 (Autos)' else '' }}>1/64 (Autos)</option>
+                                <option value="Chibi / SD" {{ 'selected' if form_data.get('escala') == 'Chibi / SD' else '' }}>Chibi / SD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light small fw-semibold">Material</label>
+                            <select class="form-select form-glass-input form-glass-select" name="material" required>
+                                <option value="" selected disabled hidden>Seleccionar material...</option>
+                                <option value="PVC" {{ 'selected' if form_data.get('material') == 'PVC' else '' }}>PVC</option>
+                                <option value="ABS" {{ 'selected' if form_data.get('material') == 'ABS' else '' }}>ABS</option>
+                                <option value="PVC / ABS" {{ 'selected' if form_data.get('material') == 'PVC / ABS' else '' }}>PVC / ABS</option>
+                                <option value="Diecast (Metal)" {{ 'selected' if form_data.get('material') == 'Diecast (Metal)' else '' }}>Diecast (Metal)</option>
+                                <option value="Diecast / Plástico ABS" {{ 'selected' if form_data.get('material') == 'Diecast / Plástico ABS' else '' }}>Diecast / Plástico ABS</option>
+                                <option value="Resina / Polystone" {{ 'selected' if form_data.get('material') == 'Resina / Polystone' else '' }}>Resina / Polystone</option>
+                                <option value="Vinilo" {{ 'selected' if form_data.get('material') == 'Vinilo' else '' }}>Vinilo</option>
+                                <option value="Tela / Mixto" {{ 'selected' if form_data.get('material') == 'Tela / Mixto' else '' }}>Tela / Mixto</option>
+                            </select>
+                            <div class="invalid-feedback">Selecciona el material.</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label text-light small fw-semibold">Costo Base ($)</label>
+                            <input type="number" step="0.01" class="form-control form-glass-input" name="precio_costo_base" value="{{ form_data.get('precio_costo_base', '') }}" placeholder="0.00" required>
+                            <div class="invalid-feedback">Requerido.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-light small fw-semibold">Venta Base ($)</label>
+                            <input type="number" step="0.01" class="form-control form-glass-input" name="precio_venta_base" value="{{ form_data.get('precio_venta_base', '') }}" placeholder="0.00" required>
+                            <div class="invalid-feedback">Requerido.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-light small fw-semibold">Alerta Mín.</label>
+                            <input type="number" class="form-control form-glass-input" name="stock_minimo_alerta" value="{{ form_data.get('stock_minimo_alerta', '2') }}" min="1" required>
+                            <div class="invalid-feedback">Mín. 1.</div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-light small fw-semibold">Fotografía de la Figura (Opcional)</label>
+                        <input type="file" class="form-control form-glass-input form-control-sm" name="imagen" accept="image/png, image/jpeg, image/webp">
+                        <div class="form-text text-muted small">Formatos aceptados: JPG, PNG o WEBP.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-cyber w-100">Registrar Figura en Catálogo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="{{ 'col-lg-7' if session.get('rol_id') == 1 else 'col-12' }}">
+        <div class="card glass-card border-0">
+                        <div class="card-header glass-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0 fw-bold text-white">🧸 Catálogo Maestro</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" id="inputBuscador" class="form-control form-glass-input form-control-sm" placeholder="🔍 Buscar SKU, nombre o marca..." style="min-width: 230px;">
+                    <span class="badge bg-secondary">{{ productos|length }}</span>
+                </div>
+            </div>
+            <div class="card-body p-3">
+                <div class="table-responsive">
+                    <table id="tablaFiltrable" class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+                        <thead>
+                            <tr class="text-muted small border-bottom border-secondary">
+                                <th>Foto</th>
+                                <th>SKU</th>
+                                <th>Figura</th>
+                                <th>Franquicia / Marca</th>
+                                <th>Escala</th>
+                                <th>Precio Base</th>
+                                {% if session.get('rol_id') == 1 %}
+                                <th class="text-end">Acciones</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for p in productos %}
+                            {% set id_p, sku_p, nom_p, esc_p, mat_p, precio_p, cat_p, fran_p, fab_p, img_p, costo_p, min_p, id_fran, id_fab, id_cat = p %}
+                            <tr class="border-bottom border-secondary border-opacity-25">
+                                <td>
+                                    {% if img_p %}
+                                        <img src="{{ url_for('static', filename=img_p) }}" alt="{{ nom_p }}" class="rounded border border-info border-opacity-50 shadow-sm" style="width: 200px; height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded bg-dark border border-secondary d-flex align-items-center justify-content-center text-muted fs-1" style="width: 200px; height: 200px;">🧸</div>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-dark border border-info text-info">{{ sku_p }}</span></td>
+                                <td>
+                                    <div class="fw-bold text-white">{{ nom_p }}</div>
+                                    <div class="small text-muted">{{ cat_p }} • {{ mat_p or 'N/E' }}</div>
+                                </td>
+                                <td>
+                                    <div class="text-light small">{{ fran_p }}</div>
+                                    <div class="text-muted small">{{ fab_p }}</div>
+                                </td>
+                                <td class="small text-light">{{ esc_p }}</td>
+                                <td class="fw-bold text-warning">${{ "%.2f"|format(precio_p) }}</td>
+                                {% if session.get('rol_id') == 1 %}
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <button type="button" class="btn btn-outline-warning btn-sm px-2 btn-editar-producto"
+                                                data-bs-toggle="modal" data-bs-target="#modalEditarProducto"
+                                                data-id="{{ id_p }}" data-sku="{{ sku_p }}" data-nombre="{{ nom_p }}"
+                                                data-escala="{{ esc_p }}" data-material="{{ mat_p }}"
+                                                data-costo="{{ costo_p }}" data-venta="{{ precio_p }}" data-min="{{ min_p }}"
+                                                data-franquicia="{{ id_fran }}" data-fabricante="{{ id_fab }}" data-categoria="{{ id_cat }}"
+                                                title="Editar información">✏️</button>
+                                        <form action="/productos/eliminar/{{ id_p }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar permanentemente {{ nom_p }} del catálogo?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm px-2" title="Eliminar figura">🗑️</button>
+                                        </form>
+                                    </div>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Aún no hay figuras registradas en el catálogo.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Franquicia -->
+<div class="modal fade" id="modalFranquicia" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <form action="/agregar_maestro/franquicia" method="POST">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Nueva Franquicia</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control form-glass-input" name="nombre" placeholder="Ej. Star Wars, Marvel, Dragon Ball" required>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn btn-cyber btn-sm px-4">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Fabricante -->
+<div class="modal fade" id="modalFabricante" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <form action="/agregar_maestro/fabricante" method="POST">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Nuevo Fabricante</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control form-glass-input" name="nombre" placeholder="Ej. Hot Toys, Bandai, Kotobukiya" required>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn btn-cyber btn-sm px-4">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Categoría -->
+<div class="modal fade" id="modalCategoria" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <form action="/agregar_maestro/categoria" method="POST">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Nueva Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" class="form-control form-glass-input mb-2" name="nombre" placeholder="Ej. Figura Articulada, Estatua, Réplica" required>
+                    <input type="text" class="form-control form-glass-input" name="descripcion" placeholder="Descripción breve (opcional)">
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="submit" class="btn btn-cyber btn-sm px-4">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Modal Editar Figura -->
+<div class="modal fade" id="modalEditarProducto" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <form id="formEditarProducto" method="POST" enctype="multipart/form-data">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold">✏️ Editar Figura del Catálogo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">SKU / Código</label>
+                            <input type="text" class="form-control form-glass-input" id="edit_sku" name="sku" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Nombre de la Figura</label>
+                            <input type="text" class="form-control form-glass-input" id="edit_nombre" name="nombre" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Franquicia</label>
+                            <select class="form-select form-glass-input form-glass-select" id="edit_franquicia" name="id_franquicia" required>
+                                {% for id_f, nom_f in franquicias %}
+                                    <option value="{{ id_f }}">{{ nom_f }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Fabricante</label>
+                            <select class="form-select form-glass-input form-glass-select" id="edit_fabricante" name="id_fabricante" required>
+                                {% for id_fab, nom_fab in fabricantes %}
+                                    <option value="{{ id_fab }}">{{ nom_fab }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Categoría</label>
+                            <select class="form-select form-glass-input form-glass-select" id="edit_categoria" name="id_categoria" required>
+                                {% for id_cat, nom_cat in categorias %}
+                                    <option value="{{ id_cat }}">{{ nom_cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Escala</label>
+                            <select class="form-select form-glass-input form-glass-select" id="edit_escala" name="escala" required>
+                                <option value="No aplica">No aplica</option>
+                                <option value="1/1 (Tamaño Real)">1/1 (Tamaño Real)</option>
+                                <option value="1/4">1/4</option>
+                                <option value="1/6">1/6</option>
+                                <option value="1/7">1/7</option>
+                                <option value="1/8">1/8</option>
+                                <option value="1/10">1/10</option>
+                                <option value="1/12">1/12</option>
+                                <option value="1/18">1/18</option>
+                                <option value="1/64 (Autos)">1/64 (Autos)</option>
+                                <option value="Chibi / SD">Chibi / SD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Material</label>
+                            <select class="form-select form-glass-input form-glass-select" id="edit_material" name="material" required>
+                                <option value="PVC">PVC</option>
+                                <option value="ABS">ABS</option>
+                                <option value="PVC / ABS">PVC / ABS</option>
+                                <option value="Diecast (Metal)">Diecast (Metal)</option>
+                                <option value="Diecast / Plástico ABS">Diecast / Plástico ABS</option>
+                                <option value="Resina / Polystone">Resina / Polystone</option>
+                                <option value="Vinilo">Vinilo</option>
+                                <option value="Tela / Mixto">Tela / Mixto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Costo Base ($)</label>
+                            <input type="number" step="0.01" class="form-control form-glass-input" id="edit_costo" name="precio_costo_base" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Venta Base ($)</label>
+                            <input type="number" step="0.01" class="form-control form-glass-input" id="edit_venta" name="precio_venta_base" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Alerta Mín.</label>
+                            <input type="number" class="form-control form-glass-input" id="edit_min" name="stock_minimo_alerta" min="1" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label small fw-semibold">Reemplazar Fotografía (Dejar vacío para mantener la actual)</label>
+                        <input type="file" class="form-control form-glass-input form-control-sm" name="imagen" accept="image/png, image/jpeg, image/webp">
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-cyber btn-sm px-4">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.btn-editar-producto').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const id = this.dataset.id;
+            document.getElementById('formEditarProducto').action = `/productos/editar/${id}`;
+            document.getElementById('edit_sku').value = this.dataset.sku;
+            document.getElementById('edit_nombre').value = this.dataset.nombre;
+            document.getElementById('edit_escala').value = this.dataset.escala;
+            document.getElementById('edit_material').value = this.dataset.material;
+            document.getElementById('edit_costo').value = this.dataset.costo;
+            document.getElementById('edit_venta').value = this.dataset.venta;
+            document.getElementById('edit_min').value = this.dataset.min;
+            document.getElementById('edit_franquicia').value = this.dataset.franquicia;
+            document.getElementById('edit_fabricante').value = this.dataset.fabricante;
+            document.getElementById('edit_categoria').value = this.dataset.categoria;
+        });
+    });
+});
+</script>
+
+{% endblock %}

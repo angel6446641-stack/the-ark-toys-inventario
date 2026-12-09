@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Acceso al Sistema - The Ark Toys{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card glass-card border-0">
+            <div class="card-header glass-header text-center py-4">
+                <h4 class="mb-0 fw-bold text-white">🔐 Acceso al Sistema</h4>
+                <p class="text-muted small mb-0 mt-1">Ingresa tus credenciales para gestionar el inventario</p>
+            </div>
+            <div class="card-body p-4">
+                
+                <!-- Alertas del sistema para control de errores de autenticación -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} bg-dark border-secondary text-white alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="/login" method="POST" class="needs-validation" novalidate>
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold text-light">Nombre de Usuario</label>
+                        <input type="text" class="form-control form-glass-input" id="username" name="username" placeholder="Introduce tu usuario" required>
+                        <div class="invalid-feedback">El nombre de usuario es obligatorio.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold text-light">Contraseña</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-glass-input" id="password" name="password" placeholder="Introduce tu contraseña" required>
+                            <button class="btn btn-outline-info toggle-password" type="button" data-target="password" title="Mostrar / Ocultar contraseña">👁️</button>
+                            <div class="invalid-feedback">La contraseña es obligatoria.</div>
+                        </div>
+                    </div>
+
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-cyber">Ingresar al Inventario</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación visual nativa de Bootstrap 5
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+})()
+</script>
+{% endblock %}
